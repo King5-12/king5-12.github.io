@@ -1,0 +1,198 @@
+---
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('docs'))
+	.filter((entry) => entry.id.startsWith('research/') && entry.id !== 'research' && entry.id !== 'research/index')
+	.sort((a, b) => a.data.title.localeCompare(b.data.title, 'zh-CN'));
+
+const tagCounts = new Map<string, number>();
+for (const entry of entries) {
+	for (const tag of entry.data.tags ?? []) {
+		tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+	}
+}
+
+const primaryOrder = [
+	'Agent 运行时',
+	'多 Agent 编排与工作台',
+	'UI 与可视化动效',
+	'自我改进与 RSI',
+	'多模态与文档解析',
+	'工程工具与数据基础',
+];
+
+const allTags = [...tagCounts.entries()].sort((a, b) => {
+	const ia = primaryOrder.indexOf(a[0]);
+	const ib = primaryOrder.indexOf(b[0]);
+	if (ia !== -1 && ib !== -1) return ia - ib;
+	if (ia !== -1) return -1;
+	if (ib !== -1) return 1;
+	return b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN');
+});
+---
+
+<div class="research-explorer" data-research-explorer>
+	<div class="tag-filter-bar" role="toolbar" aria-label="按标签筛选研究报告">
+		<button type="button" class="filter-chip is-active" data-tag-btn="__all__">
+			全部 <span class="chip-count">{entries.length}</span>
+		</button>
+		{allTags.map(([tag, count]) => (
+			<button type="button" class="filter-chip" data-tag-btn={tag}>
+				{tag} <span class="chip-count">{count}</span>
+			</button>
+		))}
+	</div>
+
+	<div class="research-grid" data-research-grid>
+		{entries.map((entry) => {
+			const tags = entry.data.tags ?? [];
+			const href = `/${entry.id.replace(/\/index$/, '')}/`;
+			return (
+				<article class="research-card" data-tags={JSON.stringify(tags)}>
+					<a class="card-title" href={href}>{entry.data.title}</a>
+					{entry.data.description && <p class="card-desc">{entry.data.description}</p>}
+					{tags.length > 0 && (
+						<div class="card-tags">
+							{tags.map((tag: string) => (
+								<button type="button" class="mini-tag" data-tag-btn={tag}>{tag}</button>
+							))}
+						</div>
+					)}
+				</article>
+			);
+		})}
+	</div>
+</div>
+
+<script>
+	const root = document.querySelector('[data-research-explorer]');
+	if (root) {
+		const filterBtns = root.querySelectorAll('.tag-filter-bar [data-tag-btn]');
+		const cards = root.querySelectorAll('.research-card');
+
+		const applyTag = (selected: string, syncUrl = true) => {
+			filterBtns.forEach((btn) => {
+				btn.classList.toggle('is-active', btn.getAttribute('data-tag-btn') === selected);
+			});
+			cards.forEach((card) => {
+				const raw = card.getAttribute('data-tags') || '[]';
+				const tags: string[] = JSON.parse(raw);
+				const show = selected === '__all__' || tags.includes(selected);
+				(card as HTMLElement).style.display = show ? '' : 'none';
+			});
+			if (syncUrl) {
+				const url = new URL(window.location.href);
+				if (selected === '__all__') url.searchParams.delete('tag');
+				else url.searchParams.set('tag', selected);
+				window.history.replaceState({}, '', url);
+			}
+		};
+
+		root.addEventListener('click', (e) => {
+			const target = (e.target as HTMLElement)?.closest('[data-tag-btn]');
+			if (!target) return;
+			const tag = target.getAttribute('data-tag-btn') || '__all__';
+			applyTag(tag, true);
+		});
+
+		const initialTag = new URL(window.location.href).searchParams.get('tag');
+		if (initialTag) applyTag(initialTag, false);
+	}
+</script>
+
+<style>
+	.research-explorer {
+		margin-top: 1.25rem;
+	}
+	.tag-filter-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 1.25rem;
+	}
+	.filter-chip {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		padding: 0.32rem 0.78rem;
+		border-radius: 999px;
+		font-size: 0.82rem;
+		cursor: pointer;
+		color: var(--sl-color-gray-2);
+		background: var(--sl-color-gray-6);
+		border: 1px solid var(--sl-color-gray-5);
+		transition: all 0.15s ease;
+	}
+	.filter-chip:hover {
+		border-color: var(--sl-color-accent);
+		color: var(--sl-color-white);
+	}
+	.filter-chip.is-active {
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+		border-color: var(--sl-color-accent);
+		font-weight: 600;
+	}
+	.chip-count {
+		font-size: 0.72rem;
+		opacity: 0.78;
+	}
+	.research-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+		gap: 0.9rem;
+	}
+	.research-card {
+		display: flex;
+		flex-direction: column;
+		gap: 0.55rem;
+		padding: 1rem 1.05rem;
+		border-radius: 0.65rem;
+		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-hairline);
+		transition: border-color 0.15s ease, transform 0.15s ease;
+	}
+	.research-card:hover {
+		border-color: var(--sl-color-accent);
+		transform: translateY(-2px);
+	}
+	.card-title {
+		font-weight: 600;
+		font-size: 0.98rem;
+		line-height: 1.4;
+		text-decoration: none;
+		color: var(--sl-color-white);
+	}
+	.card-title:hover {
+		color: var(--sl-color-accent-high);
+	}
+	.card-desc {
+		margin: 0;
+		font-size: 0.84rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.card-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+		margin-top: auto;
+		padding-top: 0.25rem;
+	}
+	.mini-tag {
+		padding: 0.14rem 0.52rem;
+		border-radius: 999px;
+		font-size: 0.72rem;
+		cursor: pointer;
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+		border: 1px solid transparent;
+	}
+	.mini-tag:hover {
+		border-color: var(--sl-color-accent);
+	}
+</style>

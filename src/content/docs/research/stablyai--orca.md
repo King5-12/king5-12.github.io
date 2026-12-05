@@ -1,6 +1,7 @@
 ---
 title: "Orca 研究报告"
 description: "Orca（stablyai/orca）是一款采用 MIT 许可证、社区体量极大（2026-12-04 约 154.7k Stars / 9.9k Forks / PR #56518+）的开源多 AI Coding Agent 桌面 IDE 与跨端编排运行时。它以“Bring Your Own Eve"
+tags: ["多 Agent 编排与工作台", "编码 Agent"]
 ---
 
 # Orca 研究报告

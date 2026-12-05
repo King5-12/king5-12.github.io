@@ -1,6 +1,7 @@
 ---
 title: "RSI、Agent 与 AGI：概念及近期证据"
 description: "递归自我改进（Recursive Self-Improvement，RSI）指的是系统把一轮改进的成果保留下来，再用来提升下一轮任务表现和后续改进能力。Agent 负责动手调用工具、看环境反馈，相当于给这个循环配上了手脚；而 AGI 讨论的是系统能不能在广泛领域都达到通用能力。"
+tags: ["自我改进与 RSI"]
 ---
 
 # RSI、Agent 与 AGI：概念及近期证据

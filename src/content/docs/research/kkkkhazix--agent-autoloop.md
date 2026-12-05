@@ -1,6 +1,7 @@
 ---
 title: "Agent Autoloop：源码研究与架构"
 description: "Agent Autoloop 是给现有命令行 AI 编程工具（如 Claude Code、Codex）配的一套事件驱动自动化中台，可以把它理解成命令行 Agent 的“自动值班前台”。平时在终端用 Agent，人得一直守在屏幕前追进度，一旦 Agent 停下来问你意见，进程就卡在那干等，断网或关掉终"
+tags: ["多 Agent 编排与工作台", "编码 Agent"]
 ---
 
 # Agent Autoloop：源码研究与架构

@@ -1,0 +1,42 @@
+---
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+
+const tags = Astro.locals.starlightRoute?.entry?.data?.tags ?? [];
+---
+
+<Default {...Astro.props} />
+{tags.length > 0 && (
+	<div class="doc-tags" aria-label="文章标签">
+		{tags.map((tag: string) => (
+			<a class="doc-tag" href={`/research/?tag=${encodeURIComponent(tag)}`}>
+				{tag}
+			</a>
+		))}
+	</div>
+)}
+
+<style>
+	.doc-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.45rem;
+		margin-top: 0.75rem;
+	}
+	.doc-tag {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		font-size: 0.78rem;
+		line-height: 1.4;
+		text-decoration: none;
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+		border: 1px solid var(--sl-color-accent);
+		transition: opacity 0.15s ease, transform 0.15s ease;
+	}
+	.doc-tag:hover {
+		opacity: 0.85;
+		transform: translateY(-1px);
+	}
+</style>

@@ -1,6 +1,7 @@
 ---
 title: "Paperclip：组织控制平面、执行准入与任务治理研究"
 description: "Paperclip 是一个管理多 Agent 协作的“组织控制平面”，可以把不同编码 worker 当成受公司制度管理的执行者。模型和编程能力主要由外部 adapter / worker 提供，平台本身负责管公司、目标、项目、issue、负责人、运行记录、预算和审查。比如一个跨天需求交给多个 Age"
+tags: ["多 Agent 编排与工作台", "企业治理"]
 ---
 
 # Paperclip：组织控制平面、执行准入与任务治理研究

@@ -1,6 +1,7 @@
 ---
 title: "Pi：分层 Agent 内核、Coding Harness 与持久化边界研究"
 description: "Pi 是一套分层设计的开源 Agent 基础库与终端编码工具（本次固定研究快照为 commit 1cedd327）。它把整套系统拆成三层：底层的 pi-ai 负责抹平不同模型供应商的接口差异，中间的 agent-core 只管最核心的模型对话与工具循环，上层的 coding-agent 才装上读写文"
+tags: ["Agent 运行时", "编码 Agent"]
 ---
 
 # Pi：分层 Agent 内核、Coding Harness 与持久化边界研究

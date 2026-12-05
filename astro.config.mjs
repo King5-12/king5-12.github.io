@@ -17,6 +17,9 @@ export default defineConfig({
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/King5-12' },
 			],
+			components: {
+				PageTitle: './src/components/PageTitle.astro',
+			},
 			head: [
 				{
 					tag: 'script',
