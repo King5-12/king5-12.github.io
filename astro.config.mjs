@@ -20,15 +20,15 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: '开源项目研究',
-					autogenerate: { directory: 'research' },
+					items: [{ autogenerate: { directory: 'research' } }],
 				},
 				{
 					label: '横向对比报告',
-					autogenerate: { directory: 'comparisons' },
+					items: [{ autogenerate: { directory: 'comparisons' } }],
 				},
 				{
 					label: 'Prompt 提示词库',
-					autogenerate: { directory: 'prompts' },
+					items: [{ autogenerate: { directory: 'prompts' } }],
 				},
 			],
 		}),
