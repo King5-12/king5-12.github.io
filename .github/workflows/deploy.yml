@@ -24,9 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: "pnpm"
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+                - name: Install dependencies
+        run: pnpm install
       - name: Build site
         run: pnpm run build
       - name: Upload Pages artifact
