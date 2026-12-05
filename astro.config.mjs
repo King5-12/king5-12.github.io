@@ -17,6 +17,35 @@ export default defineConfig({
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/King5-12' },
 			],
+			head: [
+				{
+					tag: 'script',
+					attrs: { type: 'module' },
+					content: `
+						import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+						const renderMermaid = async () => {
+							const blocks = document.querySelectorAll('pre[data-language="mermaid"]');
+							if (!blocks.length) return;
+							const isDark = document.documentElement.dataset.theme === 'dark';
+							mermaid.initialize({ startOnLoad: false, theme: isDark ? 'dark' : 'default' });
+							for (const pre of blocks) {
+								const code = pre.querySelector('code')?.innerText || pre.innerText;
+								const div = document.createElement('div');
+								div.className = 'mermaid';
+								div.style.textAlign = 'center';
+								div.textContent = code;
+								pre.closest('.expressive-code')?.replaceWith(div) ?? pre.replaceWith(div);
+							}
+							await mermaid.run({ querySelector: '.mermaid' });
+						};
+						if (document.readyState === 'loading') {
+							document.addEventListener('DOMContentLoaded', renderMermaid);
+						} else {
+							renderMermaid();
+						}
+					`,
+				},
+			],
 			sidebar: [
 				{
 					label: '开源项目研究',
