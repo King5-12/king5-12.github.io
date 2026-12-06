@@ -1,32 +1,9 @@
 ---
-title: King5-12 Agent 知识库
-description: 开源项目深度研究、横向对比分析与常用 Prompt 提示词库
+title: King5-12 知识库
+description: 开源项目深度研究、横向对比分析与 Prompt 知识星图
 template: splash
-hero:
-  tagline: 开源项目深度研究、架构对比与常用 Prompt 提示词库，随时检索与移动端阅读。
-  actions:
-    - text: 浏览开源研究
-      link: /research/
-      icon: right-arrow
-    - text: 查看 Prompt 库
-      link: /prompts/general/
-      icon: document
-      variant: minimal
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
+import NeuralHome from '../../components/NeuralHome.astro';
 
-<CardGrid stagger>
-	<Card title="开源项目研究" icon="open-book">
-		收录 Codex、Pi、MinerU、Paperclip 等 25+ 开源项目的架构拆解、证据链与适用场景分析。
-	</Card>
-	<Card title="横向对比报告" icon="list-format">
-		覆盖 Agent 运行时、多 Agent 编排、LLM API 协议、MCP vs Skills 等 10 篇横向对比。
-	</Card>
-	<Card title="Prompt 提示词库" icon="rocket">
-		按场景沉淀的高效提示词与案例拆解，代码块支持一键复制，手机端随时取用。
-	</Card>
-	<Card title="全文检索" icon="magnifier">
-		点击顶部或右上角搜索框（快捷键 Ctrl/Cmd + K），秒级定位任意项目结论或 Prompt。
-	</Card>
-</CardGrid>
+<NeuralHome />

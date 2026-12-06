@@ -17,8 +17,11 @@ export default defineConfig({
 			social: [
 				{ icon: 'github', label: 'GitHub', href: 'https://github.com/King5-12' },
 			],
+			customCss: ['./src/styles/custom.css'],
 			components: {
 				PageTitle: './src/components/PageTitle.astro',
+				Sidebar: './src/components/Sidebar.astro',
+				TableOfContents: './src/components/RightPanel.astro',
 			},
 			head: [
 				{

@@ -1,0 +1,218 @@
+---
+import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
+import { getKnowledgeGraph, getRelatedNodes } from '../lib/graph';
+
+const route = Astro.locals.starlightRoute;
+const entryId = route?.entry?.id ?? '';
+const slug = entryId.replace(/\/index$/, '');
+const tocItems = route?.toc?.items ?? [];
+
+const graph = await getKnowledgeGraph();
+const currentNode = graph.nodes.find((n) => n.id === slug) ?? null;
+const related = currentNode ? await getRelatedNodes(slug, 6) : [];
+
+const miniData = JSON.stringify({
+	current: currentNode ? { id: currentNode.id, title: currentNode.title, color: currentNode.color, moduleId: currentNode.moduleId } : null,
+	related: related.map((r) => ({ id: r.id, title: r.title, href: r.href, color: r.color })),
+});
+
+const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.moduleId)}` : '/';
+---
+
+<div class="kb-left-rail">
+	<div class="kb-mini-graph-card">
+		<div class="kb-mini-head">
+			<span>知识图谱</span>
+			<a href={backHref} title="展开全屏知识图谱">全屏星图 ↗</a>
+		</div>
+		<a class="kb-mini-canvas-wrap" href={backHref} aria-label="点击返回全屏知识图谱">
+			<canvas id="kb-mini-graph" width="240" height="136"></canvas>
+		</a>
+		<script type="application/json" id="kb-mini-graph-data" set:html={miniData}></script>
+	</div>
+
+	{tocItems.length > 0 && (
+		<nav class="kb-toc" aria-label="正文目录">
+			<div class="kb-toc-title">正文目录</div>
+			<ul class="kb-toc-list">
+				{tocItems.map((item) => (
+					<li class="kb-toc-item">
+						<a href={`#${item.slug}`}>{item.text}</a>
+						{item.children?.length > 0 && (
+							<ul class="kb-toc-sub">
+								{item.children.map((child) => (
+									<li>
+										<a href={`#${child.slug}`}>{child.text}</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</li>
+				))}
+			</ul>
+		</nav>
+	)}
+
+	<details class="kb-all-nav">
+		<summary>全站文档导航</summary>
+		<div class="kb-all-nav-inner">
+			<DefaultSidebar {...Astro.props} />
+		</div>
+	</details>
+</div>
+
+<script>
+	const canvas = document.getElementById('kb-mini-graph') as HTMLCanvasElement | null;
+	const dataEl = document.getElementById('kb-mini-graph-data');
+	if (canvas && dataEl) {
+		const data = JSON.parse(dataEl.textContent || '{}');
+		const ctx = canvas.getContext('2d')!;
+		const dpr = Math.min(window.devicePixelRatio || 1, 2);
+		const rect = canvas.getBoundingClientRect();
+		const W = rect.width || 230;
+		const H = rect.height || 136;
+		canvas.width = Math.round(W * dpr);
+		canvas.height = Math.round(H * dpr);
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+		const cx = W / 2;
+		const cy = H / 2;
+		const rels: any[] = data.related || [];
+		const cur = data.current;
+
+		rels.forEach((r, i) => {
+			const a = (i / Math.max(rels.length, 1)) * Math.PI * 2 - Math.PI / 2;
+			const x = cx + Math.cos(a) * (W * 0.34);
+			const y = cy + Math.sin(a) * (H * 0.34);
+			ctx.strokeStyle = 'rgba(230, 201, 142, 0.38)';
+			ctx.lineWidth = 1;
+			ctx.beginPath();
+			ctx.moveTo(cx, cy);
+			ctx.lineTo(x, y);
+			ctx.stroke();
+
+			ctx.fillStyle = r.color || '#8fd3f4';
+			ctx.beginPath();
+			ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+			ctx.fill();
+		});
+
+		const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 18);
+		g.addColorStop(0, 'rgba(230, 201, 142, 0.55)');
+		g.addColorStop(1, 'rgba(230, 201, 142, 0)');
+		ctx.fillStyle = g;
+		ctx.beginPath();
+		ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+		ctx.fill();
+
+		ctx.fillStyle = cur?.color || '#e6c98e';
+		ctx.beginPath();
+		ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
+		ctx.fill();
+
+		if (cur?.title) {
+			ctx.fillStyle = '#e8ecf4';
+			ctx.font = '10.5px -apple-system, "PingFang SC", sans-serif';
+			ctx.textAlign = 'center';
+			const label = cur.title.length > 14 ? cur.title.slice(0, 14) + '…' : cur.title;
+			ctx.fillText(label, cx, H - 8);
+		}
+	}
+</script>
+
+<style>
+	.kb-left-rail {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+	.kb-mini-graph-card {
+		border-radius: 12px;
+		overflow: hidden;
+		border: 1px solid var(--sl-color-hairline);
+		background: #0d1017;
+	}
+	.kb-mini-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 0.48rem 0.72rem;
+		font-size: 0.74rem;
+		color: var(--sl-color-gray-3);
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.kb-mini-head a {
+		color: var(--sl-color-accent-high);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.kb-mini-head a:hover {
+		text-decoration: underline;
+	}
+	.kb-mini-canvas-wrap {
+		display: block;
+		height: 136px;
+		background: radial-gradient(circle at 50% 50%, #171c29 0%, #0b0d12 85%);
+	}
+	.kb-mini-canvas-wrap canvas {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	.kb-toc {
+		padding: 0.25rem 0.15rem;
+	}
+	.kb-toc-title {
+		font-size: 0.74rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--sl-color-gray-3);
+		margin-bottom: 0.5rem;
+		padding-left: 0.4rem;
+	}
+	.kb-toc-list,
+	.kb-toc-sub {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	.kb-toc-list a {
+		display: block;
+		padding: 0.3rem 0.5rem;
+		border-radius: 6px;
+		font-size: 0.82rem;
+		line-height: 1.4;
+		color: var(--sl-color-gray-2);
+		text-decoration: none;
+		transition: background 0.12s ease, color 0.12s ease;
+	}
+	.kb-toc-list a:hover {
+		background: var(--sl-color-gray-6);
+		color: var(--sl-color-white);
+	}
+	.kb-toc-sub {
+		padding-left: 0.75rem;
+	}
+	.kb-toc-sub a {
+		font-size: 0.78rem;
+		color: var(--sl-color-gray-3);
+	}
+	.kb-all-nav {
+		border-top: 1px solid var(--sl-color-hairline);
+		padding-top: 0.75rem;
+	}
+	.kb-all-nav summary {
+		cursor: pointer;
+		font-size: 0.8rem;
+		color: var(--sl-color-gray-3);
+		padding: 0.25rem 0.4rem;
+		user-select: none;
+	}
+	.kb-all-nav summary:hover {
+		color: var(--sl-color-white);
+	}
+	.kb-all-nav-inner {
+		margin-top: 0.6rem;
+	}
+</style>
