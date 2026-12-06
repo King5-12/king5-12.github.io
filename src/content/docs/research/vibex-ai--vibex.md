@@ -2,6 +2,7 @@
 title: "Vibex 研究报告"
 description: "Vibex（vibex-ai/vibex）是一款基于 Rust + GPUI / Native Shell / Ratatui 打造的本地优先（local-first）多 AI Coding Agent 原生工作台与单权威运行时，通过 Agent Client Protocol (ACP) 统一编排"
 tags: ["多 Agent 编排与工作台", "编码 Agent"]
+date: "2026-12-04"
 ---
 
 # Vibex 研究报告

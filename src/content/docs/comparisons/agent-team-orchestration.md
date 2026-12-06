@@ -1,6 +1,7 @@
 ---
 title: "Paperclip 与 Multica：任务治理与本地协作比较"
 description: "需要组织、负责人、预算、依赖成功和审查策略时，优先验证 Paperclip；需要人和 Agent 围绕 issue / comment / squad 协作，并使用本地目录与 task worktree 时，优先验证 Multica。两者都需要实际 worker；平台能力与模型效果应分开判断。"
+date: "2026-10-10"
 ---
 
 # Paperclip 与 Multica：任务治理与本地协作比较

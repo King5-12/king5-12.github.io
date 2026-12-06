@@ -2,6 +2,7 @@
 title: "数据本体与 RDF、RDFS、OWL、SHACL 深入调研"
 description: "研究日期：2026-10-28。范围：知识表示中的领域本体、W3C 语义网标准、企业数据与 Agent 场景，以及本地可复现的语义示例。"
 tags: ["工程工具与数据基础", "知识图谱"]
+date: "2026-10-28"
 ---
 
 # 数据本体与 RDF、RDFS、OWL、SHACL 深入调研

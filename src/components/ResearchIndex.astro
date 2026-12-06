@@ -51,8 +51,9 @@ const allTags = [...tagCounts.entries()].sort((a, b) => {
 				<article class="research-card" data-tags={JSON.stringify(tags)}>
 					<a class="card-title" href={href}>{entry.data.title}</a>
 					{entry.data.description && <p class="card-desc">{entry.data.description}</p>}
-					{tags.length > 0 && (
+					{(tags.length > 0 || entry.data.date) && (
 						<div class="card-tags">
+							{entry.data.date && <span class="mini-date">{entry.data.date}</span>}
 							{tags.map((tag: string) => (
 								<button type="button" class="mini-tag" data-tag-btn={tag}>{tag}</button>
 							))}
@@ -182,6 +183,14 @@ const allTags = [...tagCounts.entries()].sort((a, b) => {
 		gap: 0.35rem;
 		margin-top: auto;
 		padding-top: 0.25rem;
+	}
+	.mini-date {
+		padding: 0.14rem 0.52rem;
+		border-radius: 999px;
+		font-size: 0.72rem;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-gray-3);
+		background: var(--sl-color-gray-6);
 	}
 	.mini-tag {
 		padding: 0.14rem 0.52rem;

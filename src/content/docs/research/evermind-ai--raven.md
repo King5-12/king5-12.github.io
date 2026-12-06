@@ -2,6 +2,7 @@
 title: "Raven 深入研究：Harness、异构协作、记忆与自我改进"
 description: "Raven 是 EverMind-AI 开发的开源 Agent 运行平台，面向个人助手和专业领域 Agent。研究基于 2026 年 10 月 10 日的 main 固定快照（当时最新正式发布为 v0.2.4，但 main 已包含更多后端与实验能力）。它已经超出简单的“对话 + 调工具”循环，内置了"
 tags: ["Agent 运行时", "自我改进与 RSI"]
+date: "2026-10-10"
 ---
 
 # Raven 深入研究：Harness、异构协作、记忆与自我改进

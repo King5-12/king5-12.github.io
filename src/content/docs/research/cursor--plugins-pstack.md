@@ -2,6 +2,7 @@
 title: "pstack 研究报告"
 description: "pstack 是 Cursor 工程师 Lauren Tan（poteto）维护的开源 Cursor 插件（附带官方自动生成的 Claude Code 适配包），2026-12-01 核对到的最新版本是 0.15.50。用大白话说，它不是再造一个写代码的 AI，而是给编程 Agent 配了一套“团队"
 tags: ["多 Agent 编排与工作台", "编码 Agent"]
+date: "2026-12-01"
 ---
 
 # pstack 研究报告

@@ -2,6 +2,7 @@
 title: "LangChain Deep Agents 研究报告"
 description: "Deep Agents 是 LangChain 团队开发的开源 Agent SDK，2025 年 7 月 30 日首次公开。到 2026 年 12 月 1 日，核对到的最新 Python SDK 发行版是 11 月 28 日发布的 0.7.43。近期比较值得关注的是后台委派逐步完善，主 Agent"
 tags: ["Agent 运行时", "SDK"]
+date: "2026-12-01"
 ---
 
 # LangChain Deep Agents 研究报告

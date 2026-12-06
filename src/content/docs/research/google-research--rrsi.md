@@ -2,6 +2,7 @@
 title: "RRSI 深入研究：如何让 Harness 改进留下可迁移的收益"
 description: "RRSI 是 Google Research 开源的 Agent 外围框架自动优化工具。它不重新训练大模型，而是像一位不断整理工作手册的工程师：先看 Agent 过去做题时哪些地方总出错、哪些习惯做得好，再自动改写提示词、工具或调用流程（即 Harness 代码），接着用真实任务考试验收，只有既考得"
 tags: ["自我改进与 RSI"]
+date: "2026-09-23"
 ---
 
 # RRSI 深入研究：如何让 Harness 改进留下可迁移的收益

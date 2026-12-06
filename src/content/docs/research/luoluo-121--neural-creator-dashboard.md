@@ -2,6 +2,7 @@
 title: "Neural Creator Dashboard 深度研究：零动画库的“光球水母”动效与本地知识图谱"
 description: "luoluo-121/neural-creator-dashboard 是一款纯前端创作神经网络看板，用 AI 循环视频 + CSS 滤镜复用 + Canvas/SVG/DOM 三层混合渲染 + 手写临界阻尼弹簧，在不引入任何动画库的前提下做出了极具生命力的交互动效。"
 tags: ["UI 与可视化动效", "知识图谱"]
+date: "2026-12-06"
 ---
 
 # Neural Creator Dashboard 深度研究

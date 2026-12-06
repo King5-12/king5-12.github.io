@@ -2,6 +2,7 @@
 title: "Alembic 研究报告"
 description: "可以把 Alembic 理解成“数据库表结构的 Git”：当业务代码新增字段或拆分表时，不再手工连到线上敲 SQL，而是把每次表结构变更写成可代码审查的 Python 迁移脚本，按版本先后依赖执行，并在数据库里记下当前走到哪一步。对使用 Python、SQLAlchemy 和关系型数据库的后端团队来"
 tags: ["工程工具与数据基础"]
+date: "2026-09-11"
 ---
 
 # Alembic 研究报告

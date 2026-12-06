@@ -17,6 +17,7 @@ export interface GraphNode {
 	category: 'research' | 'comparisons' | 'prompts';
 	moduleId: string;
 	tags: string[];
+	date: string;
 	color: string;
 }
 
@@ -100,6 +101,7 @@ async function buildGraph(): Promise<KnowledgeGraph> {
 			category,
 			moduleId,
 			tags,
+			date: (d.data.date as string | undefined) ?? '',
 			color: mod.color,
 		};
 	});

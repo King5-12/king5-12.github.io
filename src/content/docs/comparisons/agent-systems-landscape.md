@@ -1,6 +1,7 @@
 ---
 title: "六项目总览：执行内核、协作运行时与任务治理"
 description: "六个项目应按需要解决的问题选择：自建 Agent 内核看 Pi；个人助手看 nanobot；直接仓库任务执行与权限治理看 Codex；异构 worker 的 DAG 协作看 Raven；长期组织和任务审查看 Paperclip；人与 Agent 围绕 issue、评论和本地工作区协作看 Multic"
+date: "2026-10-10"
 ---
 
 # 六项目总览：执行内核、协作运行时与任务治理

@@ -1,6 +1,7 @@
 ---
 title: "多 Agent 协作比较：Deep Agents、Raven、Autoloop、Paperclip 与 Multica"
 description: "Deep Agents 支持多 Agent 协作，主要用法是在一个开放式任务里由主 Agent 按需委派，再汇总子 Agent 的发现。Raven 与它最接近，也在任务运行时调度子 Agent。两者的区别在于：Deep Agents 默认把派工和汇总的选择交给主 Agent，Raven 的 DAG"
+date: "2026-12-01"
 ---
 
 # 多 Agent 协作比较：Deep Agents、Raven、Autoloop、Paperclip 与 Multica

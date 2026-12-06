@@ -1,13 +1,12 @@
-/* King5-12 知识库定制主题：深空暗灰 + 香槟金点缀 */
-:root[data-theme='dark'],
-:root {
-	--sl-color-accent-low: rgba(230, 201, 142, 0.14);
+/* King5-12 知识库定制主题：严格区分暗色与亮色，避免对比度冲突 */
+:root[data-theme='dark'] {
+	--sl-color-accent-low: rgba(230, 201, 142, 0.16);
 	--sl-color-accent: #d4b16a;
 	--sl-color-accent-high: #f2d9a2;
 	--sl-color-bg: #0c0e13;
 	--sl-color-bg-nav: #11141c;
 	--sl-color-bg-sidebar: #0e1118;
-	--sl-color-hairline: rgba(255, 255, 255, 0.08);
+	--sl-color-hairline: rgba(255, 255, 255, 0.09);
 	--sl-color-hairline-light: rgba(255, 255, 255, 0.06);
 	--sl-content-width: 52rem;
 }
@@ -16,26 +15,63 @@
 	--sl-color-accent-low: rgba(168, 124, 46, 0.12);
 	--sl-color-accent: #9c7124;
 	--sl-color-accent-high: #6b4c14;
+	--sl-content-width: 52rem;
 }
 
-/* 首页全屏图谱：去掉 Starlight splash 默认内边距和容器限宽 */
-[data-has-hero] .main-pane,
-.splash .main-pane {
+/* 首页全屏图谱：彻底隐藏 Starlight 默认标题栏与外边距，铺满视口 */
+body:has(.neural-home) .main-pane {
 	padding: 0 !important;
 }
-.splash .content-panel {
+body:has(.neural-home) .content-panel {
 	padding: 0 !important;
 	border: none !important;
 }
-.splash .sl-container {
+body:has(.neural-home) .content-panel:has(#_top) {
+	display: none !important;
+}
+body:has(.neural-home) .sl-container {
 	max-width: 100% !important;
 	margin: 0 !important;
 }
-.splash footer {
-	display: none;
+body:has(.neural-home) .sl-markdown-content {
+	margin-top: 0 !important;
+}
+body:has(.neural-home) footer {
+	display: none !important;
 }
 
-/* 优化正文表格与引用块质感 */
+/* 消除 Starlight frontmatter title 与正文首个 # H1 重复 */
+.sl-markdown-content > .sl-heading-wrapper.level-h1:first-child,
+.sl-markdown-content > h1:first-child {
+	display: none !important;
+}
+
+/* 精简底部上一页/下一页，去掉笨重感 */
+.pagination-links {
+	gap: 0.75rem !important;
+	margin-top: 2.25rem !important;
+}
+.pagination-links a {
+	padding: 0.65rem 0.95rem !important;
+	border-radius: 10px !important;
+	box-shadow: none !important;
+	transition: border-color 0.15s ease, background 0.15s ease !important;
+}
+.pagination-links a:hover {
+	border-color: var(--sl-color-accent) !important;
+	background: var(--sl-color-accent-low) !important;
+}
+.pagination-links .link-title {
+	font-size: 0.88rem !important;
+	line-height: 1.35 !important;
+	font-weight: 500 !important;
+}
+.pagination-links a > span > span:first-child {
+	font-size: 0.72rem !important;
+	opacity: 0.75;
+}
+
+/* 优化正文引用块质感 */
 .sl-markdown-content blockquote {
 	border-inline-start: 3px solid var(--sl-color-accent);
 	background: var(--sl-color-bg-nav);

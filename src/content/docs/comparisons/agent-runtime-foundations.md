@@ -1,6 +1,7 @@
 ---
 title: "Pi、nanobot、Codex：内核装配与执行治理比较"
 description: "自建可组合 loop 优先研究 Pi；希望尽快拥有个人助手应用优先研究 nanobot；直接执行仓库任务、需要命令生命周期和权限准入优先验证 Codex。三者都有模型工具循环，但默认交付的宿主能力差别大。"
+date: "2026-10-10"
 ---
 
 # Pi、nanobot、Codex：内核装配与执行治理比较

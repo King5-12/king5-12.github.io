@@ -2,6 +2,7 @@
 title: "imh-kernel 研究报告"
 description: "相关研究：与 Codex、Pi、nanobot 的深度比较 · 执行、上下文、授权与恢复专题。"
 tags: ["Agent 运行时", "企业治理"]
+date: "2026-10-12"
 ---
 
 # imh-kernel 研究报告

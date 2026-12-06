@@ -1,6 +1,7 @@
 ---
 title: "Codex 与 DeepSeek Harness 的插件和 Agent Loop 扩展能力"
 description: "Codex 插件能带上流程指令、工具、界面和生命周期 Hook。Hook 可以在用户提交时注入开发者上下文、改写受支持工具的参数，或在回合准备结束时要求继续。替换模型的基础指令另有宿主配置入口。DeepSeek Harness 的 Cordis 插件可以直接参与系统提示词组装、改写进入单步的用户消息"
+date: "2026-11-14"
 ---
 
 # Codex 与 DeepSeek Harness 的插件和 Agent Loop 扩展能力

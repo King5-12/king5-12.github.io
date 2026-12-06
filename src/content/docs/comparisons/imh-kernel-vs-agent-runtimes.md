@@ -1,6 +1,7 @@
 ---
 title: "imh-kernel、Codex、Pi、nanobot：执行内核与企业 Agent 底座深度比较"
 description: "imh-kernel 最有价值的部分，是把业务能力调用、身份、依赖、策略、任务状态和 Skill 授权连起来。Codex 的重心是受控的编码执行；Pi 把模型接口、循环与编码宿主拆成可组合的层；nanobot 把这些机制装成可长期运行的个人助手网关。四者的模型工具循环有重叠，默认宿主承担的责任差别很"
+date: "2026-10-12"
 ---
 
 # imh-kernel、Codex、Pi、nanobot：执行内核与企业 Agent 底座深度比较

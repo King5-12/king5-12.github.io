@@ -2,11 +2,13 @@
 import Default from '@astrojs/starlight/components/PageTitle.astro';
 
 const tags = Astro.locals.starlightRoute?.entry?.data?.tags ?? [];
+const date = Astro.locals.starlightRoute?.entry?.data?.date ?? '';
 ---
 
 <Default {...Astro.props} />
-{tags.length > 0 && (
-	<div class="doc-tags" aria-label="文章标签">
+{(tags.length > 0 || date) && (
+	<div class="doc-tags" aria-label="文章标签与日期">
+		{date && <span class="doc-date" title="研究/生成日期">{date}</span>}
 		{tags.map((tag: string) => (
 			<a class="doc-tag" href={`/research/?tag=${encodeURIComponent(tag)}`}>
 				{tag}
@@ -21,6 +23,18 @@ const tags = Astro.locals.starlightRoute?.entry?.data?.tags ?? [];
 		flex-wrap: wrap;
 		gap: 0.45rem;
 		margin-top: 0.75rem;
+	}
+	.doc-date {
+		display: inline-flex;
+		align-items: center;
+		padding: 0.2rem 0.65rem;
+		border-radius: 999px;
+		font-size: 0.76rem;
+		line-height: 1.4;
+		font-variant-numeric: tabular-nums;
+		color: var(--sl-color-gray-2);
+		background: var(--sl-color-gray-6);
+		border: 1px solid var(--sl-color-hairline);
 	}
 	.doc-tag {
 		display: inline-flex;

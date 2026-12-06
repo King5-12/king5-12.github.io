@@ -1,6 +1,7 @@
 ---
 title: "主流大模型 API 协议格式与交互方式比较"
 description: "目前接入主流大模型，首先应认识五个通用协议家族：OpenAI Chat Completions、OpenAI Responses、Anthropic Messages、Google Gemini Interactions、Google Gemini generateContent。此外，还有 Coh"
+date: "2026-10-11"
 ---
 
 # 主流大模型 API 协议格式与交互方式比较

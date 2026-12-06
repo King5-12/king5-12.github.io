@@ -1,6 +1,7 @@
 ---
 title: "Minitab 开源替代：DOE、MSA、SPC 与过程能力分析"
 description: "研究日期：2026-10-18。基准为 Minitab 专题研究。本报告比较统计分析工作流；生产采集、报警、审批和设备控制是另一个产品层。"
+date: "2026-10-18"
 ---
 
 # Minitab 开源替代：DOE、MSA、SPC 与过程能力分析

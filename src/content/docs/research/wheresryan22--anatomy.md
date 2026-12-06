@@ -2,6 +2,7 @@
 title: "Anatomy 深度研究：把技术概念造作可交互等轴测机械的 Agent Skill 工程范式"
 description: "wheresryan22/anatomy（30.4k Stars，MIT）是一个零依赖的 Agent Skill 与等轴测图形引擎套件，用“物理机械隐喻 + SVG/WebGL/3D 混合渲染 + 几何射线审计 + 无头 Chrome 视觉闭环”让 AI 稳定产出工业级交互图解。"
 tags: ["UI 与可视化动效", "Agent Skill"]
+date: "2026-12-06"
 ---
 
 # Anatomy 深度研究

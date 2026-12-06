@@ -21,8 +21,9 @@ const related = slug ? await getRelatedNodes(slug, 7) : [];
 						<strong>{item.title}</strong>
 					</div>
 					{item.description && <p>{item.description}</p>}
-					{item.tags.length > 0 && (
+					{(item.tags.length > 0 || item.date) && (
 						<div class="kb-rel-tags">
+							{item.date && <span class="kb-rel-date">{item.date}</span>}
 							{item.tags.slice(0, 2).map((t) => (
 								<span>{t}</span>
 							))}
@@ -70,6 +71,7 @@ const related = slug ? await getRelatedNodes(slug, 7) : [];
 	}
 	.kb-rel-card:hover {
 		border-color: var(--rc, var(--sl-color-accent));
+		background: var(--sl-color-accent-low);
 		transform: translateY(-1px);
 	}
 	.kb-rel-top {
@@ -87,7 +89,7 @@ const related = slug ? await getRelatedNodes(slug, 7) : [];
 	.kb-rel-card strong {
 		font-size: 0.82rem;
 		line-height: 1.35;
-		color: var(--sl-color-white);
+		color: var(--sl-color-text);
 	}
 	.kb-rel-card p {
 		margin: 0.32rem 0 0;

@@ -1,6 +1,6 @@
 ---
 import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
-import { getKnowledgeGraph, getRelatedNodes } from '../lib/graph';
+import { getKnowledgeGraph } from '../lib/graph';
 
 const route = Astro.locals.starlightRoute;
 const entryId = route?.entry?.id ?? '';
@@ -9,11 +9,11 @@ const tocItems = route?.toc?.items ?? [];
 
 const graph = await getKnowledgeGraph();
 const currentNode = graph.nodes.find((n) => n.id === slug) ?? null;
-const related = currentNode ? await getRelatedNodes(slug, 6) : [];
 
-const miniData = JSON.stringify({
-	current: currentNode ? { id: currentNode.id, title: currentNode.title, color: currentNode.color, moduleId: currentNode.moduleId } : null,
-	related: related.map((r) => ({ id: r.id, title: r.title, href: r.href, color: r.color })),
+const miniPayload = JSON.stringify({
+	graph,
+	activeDocId: currentNode?.id ?? null,
+	activeModuleId: currentNode?.moduleId ?? null,
 });
 
 const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.moduleId)}` : '/';
@@ -22,13 +22,14 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 <div class="kb-left-rail">
 	<div class="kb-mini-graph-card">
 		<div class="kb-mini-head">
-			<span>知识图谱</span>
-			<a href={backHref} title="展开全屏知识图谱">全屏星图 ↗</a>
+			<span>知识星图</span>
+			<a href={backHref} title="展开全屏知识图谱">全屏 ↗</a>
 		</div>
 		<a class="kb-mini-canvas-wrap" href={backHref} aria-label="点击返回全屏知识图谱">
-			<canvas id="kb-mini-graph" width="240" height="136"></canvas>
+			<canvas id="kb-mini-graph" width="240" height="148"></canvas>
+			<span class="kb-mini-hover">展开全屏星图 ↗</span>
 		</a>
-		<script type="application/json" id="kb-mini-graph-data" set:html={miniData}></script>
+		<script type="application/json" id="kb-mini-graph-data" set:html={miniPayload}></script>
 	</div>
 
 	{tocItems.length > 0 && (
@@ -62,61 +63,17 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 </div>
 
 <script>
+	import { mountConstellation } from '../lib/constellation';
+
 	const canvas = document.getElementById('kb-mini-graph') as HTMLCanvasElement | null;
 	const dataEl = document.getElementById('kb-mini-graph-data');
 	if (canvas && dataEl) {
-		const data = JSON.parse(dataEl.textContent || '{}');
-		const ctx = canvas.getContext('2d')!;
-		const dpr = Math.min(window.devicePixelRatio || 1, 2);
-		const rect = canvas.getBoundingClientRect();
-		const W = rect.width || 230;
-		const H = rect.height || 136;
-		canvas.width = Math.round(W * dpr);
-		canvas.height = Math.round(H * dpr);
-		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-		const cx = W / 2;
-		const cy = H / 2;
-		const rels: any[] = data.related || [];
-		const cur = data.current;
-
-		rels.forEach((r, i) => {
-			const a = (i / Math.max(rels.length, 1)) * Math.PI * 2 - Math.PI / 2;
-			const x = cx + Math.cos(a) * (W * 0.34);
-			const y = cy + Math.sin(a) * (H * 0.34);
-			ctx.strokeStyle = 'rgba(230, 201, 142, 0.38)';
-			ctx.lineWidth = 1;
-			ctx.beginPath();
-			ctx.moveTo(cx, cy);
-			ctx.lineTo(x, y);
-			ctx.stroke();
-
-			ctx.fillStyle = r.color || '#8fd3f4';
-			ctx.beginPath();
-			ctx.arc(x, y, 4.5, 0, Math.PI * 2);
-			ctx.fill();
+		const payload = JSON.parse(dataEl.textContent || '{}');
+		mountConstellation(canvas, payload.graph, {
+			mode: 'mini',
+			activeDocId: payload.activeDocId,
+			activeModuleId: payload.activeModuleId,
 		});
-
-		const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 18);
-		g.addColorStop(0, 'rgba(230, 201, 142, 0.55)');
-		g.addColorStop(1, 'rgba(230, 201, 142, 0)');
-		ctx.fillStyle = g;
-		ctx.beginPath();
-		ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-		ctx.fill();
-
-		ctx.fillStyle = cur?.color || '#e6c98e';
-		ctx.beginPath();
-		ctx.arc(cx, cy, 6.5, 0, Math.PI * 2);
-		ctx.fill();
-
-		if (cur?.title) {
-			ctx.fillStyle = '#e8ecf4';
-			ctx.font = '10.5px -apple-system, "PingFang SC", sans-serif';
-			ctx.textAlign = 'center';
-			const label = cur.title.length > 14 ? cur.title.slice(0, 14) + '…' : cur.title;
-			ctx.fillText(label, cx, H - 8);
-		}
 	}
 </script>
 
@@ -136,13 +93,13 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: 0.48rem 0.72rem;
+		padding: 0.45rem 0.72rem;
 		font-size: 0.74rem;
-		color: var(--sl-color-gray-3);
-		border-bottom: 1px solid var(--sl-color-hairline);
+		color: #9aa6be;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 	}
 	.kb-mini-head a {
-		color: var(--sl-color-accent-high);
+		color: #e6c98e;
 		text-decoration: none;
 		font-weight: 600;
 	}
@@ -150,14 +107,32 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 		text-decoration: underline;
 	}
 	.kb-mini-canvas-wrap {
+		position: relative;
 		display: block;
-		height: 136px;
-		background: radial-gradient(circle at 50% 50%, #171c29 0%, #0b0d12 85%);
+		height: 148px;
+		background: radial-gradient(circle at 50% 48%, #151a26 0%, #0b0d12 85%);
 	}
 	.kb-mini-canvas-wrap canvas {
 		width: 100%;
 		height: 100%;
 		display: block;
+	}
+	.kb-mini-hover {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 0.78rem;
+		font-weight: 600;
+		color: #f2d9a2;
+		background: rgba(11, 13, 18, 0.56);
+		backdrop-filter: blur(2px);
+		opacity: 0;
+		transition: opacity 0.18s ease;
+	}
+	.kb-mini-canvas-wrap:hover .kb-mini-hover {
+		opacity: 1;
 	}
 	.kb-toc {
 		padding: 0.25rem 0.15rem;
@@ -188,8 +163,8 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 		transition: background 0.12s ease, color 0.12s ease;
 	}
 	.kb-toc-list a:hover {
-		background: var(--sl-color-gray-6);
-		color: var(--sl-color-white);
+		background: var(--sl-color-accent-low);
+		color: var(--sl-color-accent-high);
 	}
 	.kb-toc-sub {
 		padding-left: 0.75rem;
@@ -210,7 +185,7 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 		user-select: none;
 	}
 	.kb-all-nav summary:hover {
-		color: var(--sl-color-white);
+		color: var(--sl-color-text);
 	}
 	.kb-all-nav-inner {
 		margin-top: 0.6rem;

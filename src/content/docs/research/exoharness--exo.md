@@ -2,6 +2,7 @@
 title: "Exo 深入研究：持久 Agent 运行时与自我修改机制"
 description: "可以把 Exo 理解成给编程 Agent 准备的“统一后台底座”。就像公司把“干活的员工”和“排班系统、保险箱、独立工位”分开管理一样，Exo 把 Harness 的决策逻辑（由 Codex、Claude Code、Pi 或自定义 Harness 决定怎么看上下文、调模型和用工具）与 运行基础设施（"
 tags: ["Agent 运行时", "自我改进与 RSI"]
+date: "2026-11-11"
 ---
 
 # Exo 深入研究：持久 Agent 运行时与自我修改机制
