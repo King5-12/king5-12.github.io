@@ -210,7 +210,19 @@ export function mountConstellation(
 	let panY = 0;
 	let hoverDocId: string | null = null;
 	let filterModId: string | null = opts.activeModuleId ?? null;
+	let freshnessMode = false;
 	let hitNodes: { doc: GraphNode; sx: number; sy: number; r: number }[] = [];
+
+	// 计算每篇文档的新鲜度 [0..1]（相对库内最新日期）
+	const tsList = nodes.map((n) => (n.date ? Date.parse(n.date) : 0)).filter((x) => !Number.isNaN(x) && x > 0);
+	const maxTs = tsList.length ? Math.max(...tsList) : Date.now();
+	const minTs = tsList.length ? Math.min(...tsList) : maxTs - 86400000 * 60;
+	const freshOf = (doc: GraphNode) => {
+		const ts = doc.date ? Date.parse(doc.date) : 0;
+		if (!ts || Number.isNaN(ts)) return 0.25;
+		if (maxTs === minTs) return 1;
+		return Math.max(0.15, Math.min(1, (ts - minTs) / (maxTs - minTs)));
+	};
 
 	// 交互状态：拖拽节点或平移画布
 	let draggingDocId: string | null = null;
@@ -441,20 +453,30 @@ export function mountConstellation(
 			const isNb = !focusSet || focusSet.has(doc.id);
 			const modMatch = !filterModId || doc.moduleId === filterModId;
 			const on = isNb && modMatch;
-			const r = isMini ? (isSelf ? 3.4 : isNb && focusSet ? 2.2 : 1.5) : isSelf ? 7.5 : isNb && focusSet ? 5.8 : 4.6;
+			const fresh = freshnessMode ? freshOf(doc) : 1;
+			const r = isMini
+				? (isSelf ? 3.4 : isNb && focusSet ? 2.2 : 1.5)
+				: isSelf
+					? 7.5
+					: isNb && focusSet
+						? 5.8
+						: freshnessMode
+							? 3.4 + fresh * 3.6
+							: 4.6;
 
-			ctx.globalAlpha = on ? 1 : 0.18;
-			if (isSelf || (!isMini && focusSet && isNb)) {
+			ctx.globalAlpha = on ? (freshnessMode && !isSelf ? 0.22 + fresh * 0.78 : 1) : 0.16;
+			if (isSelf || (!isMini && focusSet && isNb) || (!isMini && freshnessMode && fresh >= 0.82 && on)) {
+				const glowColor = isSelf || (freshnessMode && fresh >= 0.82) ? '#e6c98e' : doc.color;
 				const g = ctx.createRadialGradient(c.x, c.y, 0, c.x, c.y, r * 3.2);
-				g.addColorStop(0, (isSelf ? '#e6c98e' : doc.color) + '88');
-				g.addColorStop(1, (isSelf ? '#e6c98e' : doc.color) + '00');
+				g.addColorStop(0, glowColor + '88');
+				g.addColorStop(1, glowColor + '00');
 				ctx.fillStyle = g;
 				ctx.beginPath();
 				ctx.arc(c.x, c.y, r * 3.2, 0, Math.PI * 2);
 				ctx.fill();
 			}
 
-			ctx.fillStyle = isSelf ? '#f2d9a2' : doc.color;
+			ctx.fillStyle = isSelf || (freshnessMode && fresh >= 0.88) ? '#f2d9a2' : doc.color;
 			ctx.beginPath();
 			ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
 			ctx.fill();
@@ -491,6 +513,9 @@ export function mountConstellation(
 		},
 		setFilter: (modId: string | null) => {
 			filterModId = modId;
+		},
+		setFreshness: (enabled: boolean) => {
+			freshnessMode = enabled;
 		},
 	};
 }

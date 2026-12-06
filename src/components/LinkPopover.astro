@@ -1,0 +1,139 @@
+---
+import { getKnowledgeGraph } from '../lib/graph';
+
+const graph = await getKnowledgeGraph();
+const metaMap = Object.fromEntries(
+	graph.nodes.map((n) => [
+		n.href,
+		{ title: n.title, date: n.date, description: n.description, tags: n.tags.slice(0, 3) },
+	])
+);
+const metaJson = JSON.stringify(metaMap);
+---
+
+<div class="kb-popover" id="kb-link-popover" hidden role="tooltip"></div>
+<script type="application/json" id="kb-link-meta" set:html={metaJson}></script>
+
+<script>
+	const pop = document.getElementById('kb-link-popover') as HTMLElement | null;
+	const metaEl = document.getElementById('kb-link-meta');
+	if (pop && metaEl) {
+		const meta: Record<string, { title: string; date?: string; description?: string; tags?: string[] }> = JSON.parse(
+			metaEl.textContent || '{}'
+		);
+		const contentRoot = document.querySelector('.sl-markdown-content');
+		let timer: number | null = null;
+
+		const normalizePath = (href: string) => {
+			try {
+				const u = new URL(href, window.location.origin);
+				if (u.origin !== window.location.origin) return null;
+				let p = u.pathname;
+				if (!p.endsWith('/')) p += '/';
+				return p;
+			} catch {
+				return null;
+			}
+		};
+
+		const hide = () => {
+			if (timer) {
+				clearTimeout(timer);
+				timer = null;
+			}
+			pop.hidden = true;
+		};
+
+		contentRoot?.addEventListener('mouseover', (e) => {
+			const a = (e.target as HTMLElement)?.closest('a') as HTMLAnchorElement | null;
+			if (!a || !a.getAttribute('href')) return;
+			const key = normalizePath(a.href);
+			if (!key || !meta[key]) return;
+			const item = meta[key];
+			if (timer) clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				const r = a.getBoundingClientRect();
+				pop.innerHTML = `
+					<div class="kb-pop-head">
+						<strong>${item.title}</strong>
+						${item.date ? `<span class="kb-pop-date">${item.date}</span>` : ''}
+					</div>
+					${item.description ? `<p>${item.description}</p>` : ''}
+					${item.tags?.length ? `<div class="kb-pop-tags">${item.tags.map((t) => `<span>${t}</span>`).join('')}</div>` : ''}
+				`;
+				pop.hidden = false;
+				const left = Math.min(window.innerWidth - 310, Math.max(12, r.left));
+				const top = r.bottom + 8 + 150 > window.innerHeight ? Math.max(12, r.top - pop.offsetHeight - 8) : r.bottom + 8;
+				pop.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+			}, 180);
+		});
+
+		contentRoot?.addEventListener('mouseout', (e) => {
+			const a = (e.target as HTMLElement)?.closest('a');
+			if (a) hide();
+		});
+		window.addEventListener('scroll', hide, { passive: true });
+	}
+</script>
+
+<style is:global>
+	.kb-popover[hidden] {
+		display: none !important;
+	}
+	.kb-popover {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 80;
+		width: 296px;
+		padding: 11px 13px;
+		border-radius: 11px;
+		pointer-events: none;
+		background: var(--sl-color-bg-nav);
+		border: 1px solid var(--sl-color-accent);
+		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+	}
+	.kb-pop-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 8px;
+	}
+	.kb-pop-head strong {
+		font-size: 0.85rem;
+		line-height: 1.35;
+		color: var(--sl-color-text);
+	}
+	.kb-pop-date {
+		flex-shrink: 0;
+		font-size: 0.68rem;
+		font-variant-numeric: tabular-nums;
+		padding: 1px 6px;
+		border-radius: 999px;
+		color: var(--sl-color-gray-3);
+		background: var(--sl-color-gray-6);
+	}
+	.kb-popover p {
+		margin: 6px 0 0;
+		font-size: 0.76rem;
+		line-height: 1.5;
+		color: var(--sl-color-gray-2);
+		display: -webkit-box;
+		-webkit-line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.kb-pop-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
+		margin-top: 7px;
+	}
+	.kb-pop-tags span {
+		font-size: 0.66rem;
+		padding: 1px 6px;
+		border-radius: 999px;
+		color: var(--sl-color-accent-high);
+		background: var(--sl-color-accent-low);
+	}
+</style>

@@ -21,7 +21,12 @@ const graphJson = JSON.stringify(graph);
 				</button>
 			))}
 		</div>
-		<a class="nh-all-link" href="/research/">列表总览 →</a>
+		<div class="nh-bar-right">
+			<button type="button" class="nh-pill nh-fresh-btn" id="nh-fresh-btn" aria-pressed="false" title="按研究时间远近高亮近期新内容">
+				近期高亮
+			</button>
+			<a class="nh-all-link" href="/research/">列表总览 →</a>
+		</div>
 	</header>
 
 	<canvas class="nh-canvas" id="nh-canvas" aria-label="Wiki 知识星图"></canvas>
@@ -85,6 +90,15 @@ const graphJson = JSON.stringify(graph);
 			const btn = (e.target as HTMLElement)?.closest('.nh-pill') as HTMLElement | null;
 			if (!btn) return;
 			setActiveFilter(btn.dataset.mod || '');
+		});
+
+		const freshBtn = document.getElementById('nh-fresh-btn');
+		let freshOn = false;
+		freshBtn?.addEventListener('click', () => {
+			freshOn = !freshOn;
+			freshBtn.classList.toggle('active', freshOn);
+			freshBtn.setAttribute('aria-pressed', String(freshOn));
+			ctrl.setFreshness(freshOn);
 		});
 	}
 </script>
@@ -170,6 +184,12 @@ const graphJson = JSON.stringify(graph);
 		height: 6px;
 		border-radius: 50%;
 		background: var(--mc, #e6c98e);
+	}
+	.nh-bar-right {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		flex-shrink: 0;
 	}
 	.nh-all-link {
 		flex-shrink: 0;
