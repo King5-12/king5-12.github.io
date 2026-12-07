@@ -67,8 +67,8 @@ const graphJson = JSON.stringify(graph);
 						${doc.tags?.length ? `<div class="nh-tt-tags">${doc.tags.map((t) => `<span>${t}</span>`).join('')}</div>` : ''}
 						<small>点击直接阅读全文 →</small>
 					`;
-					const left = Math.min(rect.width - 290, Math.max(16, mx + 18));
-					const top = Math.min(rect.height - 150, Math.max(66, my - 10));
+					const left = Math.min(rect.width - 290, Math.max(16, mx - rect.left + 18));
+					const top = Math.min(rect.height - 150, Math.max(66, my - rect.top - 10));
 					tooltip.style.transform = `translate3d(${left}px, ${top}px, 0)`;
 				},
 				onClickDoc: (doc) => {

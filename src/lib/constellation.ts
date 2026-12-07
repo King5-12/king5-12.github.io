@@ -239,30 +239,29 @@ export function mountConstellation(
 	};
 
 	const onWheel = (e: WheelEvent) => {
-		if (isMini) return;
 		e.preventDefault();
 		const rect = canvas.getBoundingClientRect();
 		const mx = e.clientX - rect.left;
 		const my = e.clientY - rect.top;
-		const factor = e.deltaY < 0 ? 1.1 : 0.91;
-		const nextZoom = Math.max(0.55, Math.min(2.8, zoom * factor));
+		const factor = e.deltaY < 0 ? 1.12 : 0.89;
+		const nextZoom = Math.max(0.55, Math.min(isMini ? 4.2 : 2.8, zoom * factor));
 		const ratio = nextZoom / zoom;
+		const offsetY = isMini ? 0 : 16;
 		const cx = rect.width / 2 + panX;
-		const cy = rect.height / 2 + panY + 16;
+		const cy = rect.height / 2 + panY + offsetY;
 		panX = mx - (mx - cx) * ratio - rect.width / 2;
-		panY = my - (my - cy) * ratio - rect.height / 2 - 16;
+		panY = my - (my - cy) * ratio - rect.height / 2 - offsetY;
 		zoom = nextZoom;
 	};
 
 	const onMouseDown = (e: MouseEvent) => {
-		if (isMini) return;
 		const rect = canvas.getBoundingClientRect();
 		const mx = e.clientX - rect.left;
 		const my = e.clientY - rect.top;
 		lastMx = mx;
 		lastMy = my;
 		moved = false;
-		const hit = hitNodes.find((h) => Math.hypot(h.sx - mx, h.sy - my) <= h.r + 9);
+		const hit = hitNodes.find((h) => Math.hypot(h.sx - mx, h.sy - my) <= h.r + (isMini ? 6 : 9));
 		if (hit) {
 			draggingDocId = hit.doc.id;
 			canvas.style.cursor = 'grabbing';
@@ -273,7 +272,6 @@ export function mountConstellation(
 	};
 
 	const onMouseMove = (e: MouseEvent) => {
-		if (isMini) return;
 		const rect = canvas.getBoundingClientRect();
 		const mx = e.clientX - rect.left;
 		const my = e.clientY - rect.top;
@@ -295,14 +293,22 @@ export function mountConstellation(
 			return;
 		}
 
-		const hit = hitNodes.find((h) => Math.hypot(h.sx - mx, h.sy - my) <= h.r + 9) || null;
+		// 仅当指针在当前 canvas 范围内才触发命中检测
+		if (mx < 0 || my < 0 || mx > rect.width || my > rect.height) {
+			if (hoverDocId) {
+				hoverDocId = null;
+				opts.callbacks?.onHoverDoc?.(null, 0, 0);
+			}
+			return;
+		}
+
+		const hit = hitNodes.find((h) => Math.hypot(h.sx - mx, h.sy - my) <= h.r + (isMini ? 6 : 9)) || null;
 		hoverDocId = hit ? hit.doc.id : null;
 		canvas.style.cursor = hit ? 'pointer' : 'grab';
-		opts.callbacks?.onHoverDoc?.(hit ? hit.doc : null, mx, my);
+		opts.callbacks?.onHoverDoc?.(hit ? hit.doc : null, e.clientX, e.clientY);
 	};
 
-	const onMouseUp = (e: MouseEvent) => {
-		if (isMini) return;
+	const onMouseUp = () => {
 		const wasDragDoc = draggingDocId;
 		draggingDocId = null;
 		isPanning = false;
@@ -314,29 +320,25 @@ export function mountConstellation(
 	};
 
 	const onDblClick = () => {
-		if (isMini) return;
 		zoom = 1;
 		panX = 0;
 		panY = 0;
 	};
 
 	const onMouseLeave = () => {
-		if (isMini) return;
 		hoverDocId = null;
 		draggingDocId = null;
 		isPanning = false;
 		opts.callbacks?.onHoverDoc?.(null, 0, 0);
 	};
 
-	if (!isMini) {
-		canvas.style.cursor = 'grab';
-		canvas.addEventListener('wheel', onWheel, { passive: false });
-		canvas.addEventListener('mousedown', onMouseDown);
-		window.addEventListener('mousemove', onMouseMove);
-		window.addEventListener('mouseup', onMouseUp);
-		canvas.addEventListener('dblclick', onDblClick);
-		canvas.addEventListener('mouseleave', onMouseLeave);
-	}
+	canvas.style.cursor = 'grab';
+	canvas.addEventListener('wheel', onWheel, { passive: false });
+	canvas.addEventListener('mousedown', onMouseDown);
+	window.addEventListener('mousemove', onMouseMove);
+	window.addEventListener('mouseup', onMouseUp);
+	canvas.addEventListener('dblclick', onDblClick);
+	canvas.addEventListener('mouseleave', onMouseLeave);
 
 	let raf = 0;
 	let stopped = false;
@@ -481,13 +483,14 @@ export function mountConstellation(
 			ctx.arc(c.x, c.y, r, 0, Math.PI * 2);
 			ctx.fill();
 
-			if (!isMini && on && (zoom >= 0.8 || isSelf || (focusSet && isNb))) {
+			if (on && ((!isMini && (zoom >= 0.8 || isSelf || (focusSet && isNb))) || (isMini && (zoom >= 1.5 || isSelf)))) {
 				ctx.fillStyle = isSelf ? '#f2d9a2' : '#d8e0ef';
-				ctx.font = `${isSelf ? '600 12px' : '10.5px'} -apple-system, "PingFang SC", sans-serif`;
+				ctx.font = `${isSelf ? (isMini ? '600 10px' : '600 12px') : isMini ? '9px' : '10.5px'} -apple-system, "PingFang SC", sans-serif`;
 				ctx.textAlign = 'center';
 				const label = doc.title.replace(/研究报告|深入研究|深度研究/g, '').trim();
-				const short = label.length > 10 ? label.slice(0, 10) + '…' : label;
-				ctx.fillText(short, c.x, c.y + r + 13);
+				const maxLen = isMini ? 8 : 10;
+				const short = label.length > maxLen ? label.slice(0, maxLen) + '…' : label;
+				ctx.fillText(short, c.x, c.y + r + (isMini ? 10 : 13));
 			}
 			ctx.globalAlpha = 1;
 			nextHits.push({ doc, sx: c.x, sy: c.y, r });
@@ -502,14 +505,12 @@ export function mountConstellation(
 		destroy: () => {
 			stopped = true;
 			cancelAnimationFrame(raf);
-			if (!isMini) {
-				canvas.removeEventListener('wheel', onWheel);
-				canvas.removeEventListener('mousedown', onMouseDown);
-				window.removeEventListener('mousemove', onMouseMove);
-				window.removeEventListener('mouseup', onMouseUp);
-				canvas.removeEventListener('dblclick', onDblClick);
-				canvas.removeEventListener('mouseleave', onMouseLeave);
-			}
+			canvas.removeEventListener('wheel', onWheel);
+			canvas.removeEventListener('mousedown', onMouseDown);
+			window.removeEventListener('mousemove', onMouseMove);
+			window.removeEventListener('mouseup', onMouseUp);
+			canvas.removeEventListener('dblclick', onDblClick);
+			canvas.removeEventListener('mouseleave', onMouseLeave);
 		},
 		setFilter: (modId: string | null) => {
 			filterModId = modId;

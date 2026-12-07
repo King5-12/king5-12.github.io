@@ -23,12 +23,12 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 	<div class="kb-mini-graph-card">
 		<div class="kb-mini-head">
 			<span>知识星图</span>
-			<a href={backHref} title="展开全屏知识图谱">全屏 ↗</a>
+			<a href={backHref} title="展开全屏知识图谱">展开全屏 ↗</a>
 		</div>
-		<a class="kb-mini-canvas-wrap" href={backHref} aria-label="点击返回全屏知识图谱">
-			<canvas id="kb-mini-graph" width="240" height="148"></canvas>
-			<span class="kb-mini-hover">展开全屏星图 ↗</span>
-		</a>
+		<div class="kb-mini-canvas-wrap" aria-label="可交互迷你知识星图：支持滚轮缩放、拖拽、悬停预览和点击节点跳转">
+			<canvas id="kb-mini-graph" width="240" height="176"></canvas>
+		</div>
+		<div class="kb-mini-tooltip" id="kb-mini-tooltip" hidden role="tooltip"></div>
 		<script type="application/json" id="kb-mini-graph-data" set:html={miniPayload}></script>
 	</div>
 
@@ -67,17 +67,42 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 
 	const canvas = document.getElementById('kb-mini-graph') as HTMLCanvasElement | null;
 	const dataEl = document.getElementById('kb-mini-graph-data');
+	const tip = document.getElementById('kb-mini-tooltip') as HTMLElement | null;
 	if (canvas && dataEl) {
 		const payload = JSON.parse(dataEl.textContent || '{}');
 		mountConstellation(canvas, payload.graph, {
 			mode: 'mini',
 			activeDocId: payload.activeDocId,
 			activeModuleId: payload.activeModuleId,
+			callbacks: {
+				onHoverDoc: (doc, cx, cy) => {
+					if (!tip) return;
+					if (!doc) {
+						tip.hidden = true;
+						return;
+					}
+					tip.hidden = false;
+					tip.innerHTML = `
+						<div class="kb-mt-head">
+							<strong>${doc.title}</strong>
+							${doc.date ? `<span>${doc.date}</span>` : ''}
+						</div>
+						${doc.description ? `<p>${doc.description}</p>` : ''}
+						<small>点击跳转到这篇文档 →</small>
+					`;
+					const left = Math.min(window.innerWidth - 270, Math.max(12, cx + 14));
+					const top = Math.min(window.innerHeight - 130, Math.max(12, cy - 8));
+					tip.style.transform = `translate3d(${left}px, ${top}px, 0)`;
+				},
+				onClickDoc: (doc) => {
+					window.location.href = doc.href;
+				},
+			},
 		});
 	}
 </script>
 
-<style>
+<style is:global>
 	.kb-left-rail {
 		display: flex;
 		flex-direction: column;
@@ -109,7 +134,7 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 	.kb-mini-canvas-wrap {
 		position: relative;
 		display: block;
-		height: 148px;
+		height: 176px;
 		background: radial-gradient(circle at 50% 48%, #151a26 0%, #0b0d12 85%);
 	}
 	.kb-mini-canvas-wrap canvas {
@@ -117,22 +142,52 @@ const backHref = currentNode ? `/?module=${encodeURIComponent(currentNode.module
 		height: 100%;
 		display: block;
 	}
-	.kb-mini-hover {
-		position: absolute;
-		inset: 0;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-size: 0.78rem;
-		font-weight: 600;
-		color: #f2d9a2;
-		background: rgba(11, 13, 18, 0.56);
-		backdrop-filter: blur(2px);
-		opacity: 0;
-		transition: opacity 0.18s ease;
+	.kb-mini-tooltip[hidden] {
+		display: none !important;
 	}
-	.kb-mini-canvas-wrap:hover .kb-mini-hover {
-		opacity: 1;
+	.kb-mini-tooltip {
+		position: fixed;
+		top: 0;
+		left: 0;
+		z-index: 90;
+		width: 256px;
+		padding: 9px 11px;
+		border-radius: 10px;
+		pointer-events: none;
+		background: rgba(13, 16, 23, 0.96);
+		border: 1px solid rgba(230, 201, 142, 0.45);
+		box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+	}
+	.kb-mt-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 6px;
+	}
+	.kb-mt-head strong {
+		font-size: 0.8rem;
+		line-height: 1.35;
+		color: #f4f6fb;
+	}
+	.kb-mt-head span {
+		flex-shrink: 0;
+		font-size: 0.66rem;
+		font-variant-numeric: tabular-nums;
+		color: #9aa6be;
+	}
+	.kb-mini-tooltip p {
+		margin: 4px 0 5px;
+		font-size: 0.72rem;
+		line-height: 1.45;
+		color: #9aa6be;
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	.kb-mini-tooltip small {
+		font-size: 0.7rem;
+		color: #e6c98e;
 	}
 	.kb-toc {
 		padding: 0.25rem 0.15rem;
