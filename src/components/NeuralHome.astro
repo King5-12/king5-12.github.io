@@ -8,9 +8,9 @@ const graphJson = JSON.stringify(graph);
 <div class="neural-home" data-neural-home>
 	<header class="nh-bar">
 		<div class="nh-bar-left">
-			<span class="nh-badge">WIKI 星图</span>
+			<span class="nh-badge">King5-12 知识库</span>
 			<span class="nh-stat">
-				<strong>{graph.nodes.length}</strong> 篇内容 · <strong>{graph.modules.length}</strong> 个领域分区 · <strong>{graph.edges.length}</strong> 条关联
+				<strong>{graph.nodes.length}</strong> 篇 · <strong>{graph.modules.length}</strong> 领域 · <strong>{graph.edges.length}</strong> 关联
 			</span>
 		</div>
 		<div class="nh-bar-filters" id="nh-filters" role="toolbar" aria-label="按领域筛选">
@@ -31,6 +31,28 @@ const graphJson = JSON.stringify(graph);
 
 	<canvas class="nh-canvas" id="nh-canvas" aria-label="Wiki 知识星图"></canvas>
 	<div class="nh-tooltip" id="nh-tooltip" hidden></div>
+
+	<div class="nh-dock" id="nh-dock">
+		<div class="nh-dock-results" id="nh-dock-results" hidden>
+			<div class="nh-dr-head">
+				<span id="nh-dr-title">图谱检索</span>
+				<button type="button" id="nh-dr-close" aria-label="关闭结果">✕</button>
+			</div>
+			<div class="nh-dr-list" id="nh-dr-list"></div>
+		</div>
+		<div class="nh-dock-bar">
+			<form class="nh-dock-form" id="nh-dock-form">
+				<input type="text" id="nh-dock-input" placeholder="问问你的知识图谱…（本地规则检索，不调 AI）" aria-label="向图谱提问" />
+				<button type="submit">检索</button>
+			</form>
+			<div class="nh-dock-chips" id="nh-dock-chips">
+				<button type="button" data-q="近期新研究">近期新研究</button>
+				<button type="button" data-q="连接最密的核心">连接最密的核心</button>
+				<button type="button" data-q="跨领域对比">跨领域对比</button>
+				<button type="button" data-q="孤立节点">待补强 / 孤立</button>
+			</div>
+		</div>
+	</div>
 
 	<script type="application/json" id="nh-graph-data" set:html={graphJson}></script>
 </div>
@@ -100,6 +122,85 @@ const graphJson = JSON.stringify(graph);
 			freshBtn.setAttribute('aria-pressed', String(freshOn));
 			ctrl.setFreshness(freshOn);
 		});
+
+		// 底部「问问你的图谱」本地规则检索
+		const dockForm = document.getElementById('nh-dock-form') as HTMLFormElement | null;
+		const dockInput = document.getElementById('nh-dock-input') as HTMLInputElement | null;
+		const dockChips = document.getElementById('nh-dock-chips');
+		const dockResults = document.getElementById('nh-dock-results') as HTMLElement | null;
+		const drTitle = document.getElementById('nh-dr-title')!;
+		const drList = document.getElementById('nh-dr-list')!;
+		const drClose = document.getElementById('nh-dr-close');
+
+		const degMap: Record<string, number> = {};
+		for (const e of graph.edges || []) {
+			degMap[e.source] = (degMap[e.source] || 0) + 1;
+			degMap[e.target] = (degMap[e.target] || 0) + 1;
+		}
+
+		const runQuery = (rawQ: string) => {
+			const q = rawQ.trim();
+			if (!q || !dockResults) return;
+			const nodes: any[] = graph.nodes || [];
+			let list: any[] = [];
+			let heading = `与「${q}」相关`;
+
+			if (/近期|最新|新研究/.test(q)) {
+				heading = '近期最新研究（按日期倒序）';
+				list = [...nodes].sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))).slice(0, 6);
+			} else if (/核心|最密|枢纽/.test(q)) {
+				heading = '连接最密的核心节点';
+				list = [...nodes].sort((a, b) => (degMap[b.id] || 0) - (degMap[a.id] || 0)).slice(0, 6);
+			} else if (/对比|横向/.test(q)) {
+				heading = '横向对比与选型报告';
+				list = nodes.filter((n) => n.category === 'comparisons').slice(0, 8);
+			} else if (/孤立|待补强|边缘/.test(q)) {
+				heading = '关联较少 / 待补强节点';
+				list = [...nodes].sort((a, b) => (degMap[a.id] || 0) - (degMap[b.id] || 0)).slice(0, 6);
+			} else {
+				const kw = q.toLowerCase();
+				list = nodes
+					.filter((n) => `${n.title} ${n.description} ${(n.tags || []).join(' ')}`.toLowerCase().includes(kw))
+					.slice(0, 8);
+			}
+
+			drTitle.textContent = `${heading} · ${list.length} 条`;
+			drList.innerHTML = list.length
+				? list
+						.map(
+							(n) => `
+						<div class="nh-dr-item">
+							<a class="nh-dr-link" href="${n.href}">
+								<strong>${n.title}</strong>
+								<span>${n.date || ''} · ${degMap[n.id] || 0} 条关联</span>
+							</a>
+							<button type="button" class="nh-dr-focus" data-focus-id="${n.id}" title="在星图中聚焦定位">定位</button>
+						</div>`
+						)
+						.join('')
+				: `<p class="nh-dr-empty">没有找到匹配节点，试试输入项目名（如 Codex、Anatomy）或点击下方快捷按钮。</p>`;
+			dockResults.hidden = false;
+		};
+
+		dockForm?.addEventListener('submit', (e) => {
+			e.preventDefault();
+			if (dockInput) runQuery(dockInput.value);
+		});
+		dockChips?.addEventListener('click', (e) => {
+			const b = (e.target as HTMLElement)?.closest('button') as HTMLElement | null;
+			if (!b?.dataset.q) return;
+			if (dockInput) dockInput.value = b.dataset.q;
+			runQuery(b.dataset.q);
+		});
+		drClose?.addEventListener('click', () => {
+			if (dockResults) dockResults.hidden = true;
+			ctrl.focusDoc(null);
+		});
+		drList.addEventListener('click', (e) => {
+			const btn = (e.target as HTMLElement)?.closest('[data-focus-id]') as HTMLElement | null;
+			if (!btn) return;
+			ctrl.focusDoc(btn.dataset.focusId || null);
+		});
 	}
 </script>
 
@@ -110,10 +211,34 @@ const graphJson = JSON.stringify(graph);
 	.neural-home {
 		position: relative;
 		width: 100%;
-		height: calc(100vh - var(--sl-nav-height, 3.5rem));
+		height: 100vh;
 		min-height: 620px;
 		overflow: hidden;
 		background: radial-gradient(circle at 50% 45%, #151a26 0%, #0b0d12 75%);
+	}
+	/* 隔离 Starlight .sl-markdown-content 的默认子元素样式 */
+	.neural-home * {
+		margin-top: 0 !important;
+	}
+	.nh-bar-filters,
+	.nh-dock-chips {
+		align-items: center !important;
+	}
+	.nh-pill {
+		height: 28px !important;
+		padding: 0 11px !important;
+		margin: 0 !important;
+		line-height: 1 !important;
+		box-sizing: border-box;
+	}
+	.nh-dock-chips button {
+		height: 26px !important;
+		padding: 0 10px !important;
+		margin: 0 !important;
+		line-height: 1 !important;
+		display: inline-flex;
+		align-items: center;
+		box-sizing: border-box;
 	}
 	.nh-bar {
 		position: absolute;
@@ -271,6 +396,156 @@ const graphJson = JSON.stringify(graph);
 	.nh-tooltip small {
 		font-size: 0.72rem;
 		color: #e6c98e;
+	}
+	.nh-dock {
+		position: absolute;
+		left: 50%;
+		bottom: 18px;
+		transform: translateX(-50%);
+		z-index: 10;
+		width: min(560px, calc(100% - 28px));
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+	.nh-dock-results[hidden] {
+		display: none !important;
+	}
+	.nh-dock-results {
+		background: rgba(13, 16, 23, 0.94);
+		border: 1px solid rgba(230, 201, 142, 0.32);
+		border-radius: 13px;
+		backdrop-filter: blur(14px);
+		padding: 10px 12px;
+		box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+	}
+	.nh-dr-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 0.76rem;
+		color: #e6c98e;
+		padding-bottom: 6px;
+		margin-bottom: 6px;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+	.nh-dr-head button {
+		border: none;
+		background: transparent;
+		color: #9aa6be;
+		cursor: pointer;
+		font-size: 0.85rem;
+	}
+	.nh-dr-list {
+		max-height: 210px;
+		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+	.nh-dr-item {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 8px;
+		padding: 6px 8px;
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.03);
+	}
+	.nh-dr-item:hover {
+		background: rgba(230, 201, 142, 0.08);
+	}
+	.nh-dr-link {
+		flex: 1;
+		min-width: 0;
+		text-decoration: none;
+	}
+	.nh-dr-link strong {
+		display: block;
+		font-size: 0.8rem;
+		color: #eef2f9;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.nh-dr-link span {
+		font-size: 0.68rem;
+		color: #8f9bb3;
+	}
+	.nh-dr-focus {
+		flex-shrink: 0;
+		padding: 3px 9px;
+		border-radius: 999px;
+		font-size: 0.7rem;
+		cursor: pointer;
+		color: #e6c98e;
+		background: rgba(230, 201, 142, 0.12);
+		border: 1px solid rgba(230, 201, 142, 0.35);
+	}
+	.nh-dr-focus:hover {
+		background: #e6c98e;
+		color: #111318;
+	}
+	.nh-dr-empty {
+		margin: 6px 0;
+		font-size: 0.76rem;
+		color: #9aa6be;
+	}
+	.nh-dock-bar {
+		background: rgba(15, 18, 26, 0.88);
+		border: 1px solid rgba(255, 255, 255, 0.1);
+		border-radius: 14px;
+		backdrop-filter: blur(14px);
+		padding: 8px 10px;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+	}
+	.nh-dock-form {
+		display: flex;
+		gap: 6px;
+	}
+	.nh-dock-form input {
+		flex: 1;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.09);
+		border-radius: 9px;
+		padding: 6px 10px;
+		font-size: 0.8rem;
+		color: #f4f6fb;
+		outline: none;
+	}
+	.nh-dock-form input:focus {
+		border-color: rgba(230, 201, 142, 0.55);
+	}
+	.nh-dock-form button {
+		padding: 6px 13px;
+		border-radius: 9px;
+		border: none;
+		background: #e6c98e;
+		color: #111318;
+		font-size: 0.78rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+	.nh-dock-chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 6px;
+	}
+	.nh-dock-chips button {
+		padding: 2px 9px;
+		border-radius: 999px;
+		font-size: 0.7rem;
+		cursor: pointer;
+		color: #a9b4c9;
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid rgba(255, 255, 255, 0.08);
+	}
+	.nh-dock-chips button:hover {
+		color: #f2d9a2;
+		border-color: rgba(230, 201, 142, 0.45);
 	}
 	@media (max-width: 960px) {
 		.nh-bar-filters {

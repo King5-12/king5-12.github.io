@@ -18,7 +18,13 @@
 	--sl-content-width: 52rem;
 }
 
-/* 首页全屏图谱：彻底隐藏 Starlight 默认标题栏与外边距，铺满视口 */
+/* 首页全屏图谱：彻底隐藏 Starlight 默认顶部 Header、标题栏与外边距，100vh 沉浸式铺满 */
+body:has(.neural-home) header.header {
+	display: none !important;
+}
+body:has(.neural-home) .main-frame {
+	padding-top: 0 !important;
+}
 body:has(.neural-home) .main-pane {
 	padding: 0 !important;
 }

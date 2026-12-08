@@ -204,14 +204,33 @@ export function mountConstellation(
 		p: i * 0.7,
 	}));
 
-	// 视图变换（缩放 + 平移）
+	// 视图变换（目标值 + 临界阻尼弹簧平滑追踪）
 	let zoom = 1;
 	let panX = 0;
 	let panY = 0;
+	let targetZoom = 1;
+	let targetPanX = 0;
+	let targetPanY = 0;
+	let zoomV = 0;
+	let panXV = 0;
+	let panYV = 0;
 	let hoverDocId: string | null = null;
+	let pinnedDocId: string | null = null;
 	let filterModId: string | null = opts.activeModuleId ?? null;
 	let freshnessMode = false;
 	let hitNodes: { doc: GraphNode; sx: number; sy: number; r: number }[] = [];
+	const t0 = performance.now();
+	let lastFrame = t0;
+
+	const maxDist = Math.max(1, ...nodes.map((n) => Math.hypot(pos[n.id]?.x ?? 0, pos[n.id]?.y ?? 0)));
+
+	// 临界阻尼弹簧步进
+	const springStep = (cur: number, vel: number, target: number, dt: number, k = 68): [number, number] => {
+		if (reduced) return [target, 0];
+		const c = 2 * Math.sqrt(k);
+		const nv = vel + (-k * (cur - target) - c * vel) * dt;
+		return [cur + nv * dt, nv];
+	};
 
 	// 计算每篇文档的新鲜度 [0..1]（相对库内最新日期）
 	const tsList = nodes.map((n) => (n.date ? Date.parse(n.date) : 0)).filter((x) => !Number.isNaN(x) && x > 0);
@@ -244,14 +263,14 @@ export function mountConstellation(
 		const mx = e.clientX - rect.left;
 		const my = e.clientY - rect.top;
 		const factor = e.deltaY < 0 ? 1.12 : 0.89;
-		const nextZoom = Math.max(0.55, Math.min(isMini ? 4.2 : 2.8, zoom * factor));
-		const ratio = nextZoom / zoom;
+		const nextZoom = Math.max(0.55, Math.min(isMini ? 4.2 : 2.8, targetZoom * factor));
+		const ratio = nextZoom / targetZoom;
 		const offsetY = isMini ? 0 : 16;
-		const cx = rect.width / 2 + panX;
-		const cy = rect.height / 2 + panY + offsetY;
-		panX = mx - (mx - cx) * ratio - rect.width / 2;
-		panY = my - (my - cy) * ratio - rect.height / 2 - offsetY;
-		zoom = nextZoom;
+		const cx = rect.width / 2 + targetPanX;
+		const cy = rect.height / 2 + targetPanY + offsetY;
+		targetPanX = mx - (mx - cx) * ratio - rect.width / 2;
+		targetPanY = my - (my - cy) * ratio - rect.height / 2 - offsetY;
+		targetZoom = nextZoom;
 	};
 
 	const onMouseDown = (e: MouseEvent) => {
@@ -285,8 +304,14 @@ export function mountConstellation(
 		}
 		if (isPanning) {
 			if (Math.hypot(mx - lastMx, my - lastMy) > 3) moved = true;
-			panX += mx - lastMx;
-			panY += my - lastMy;
+			const dpx = mx - lastMx;
+			const dpy = my - lastMy;
+			panX += dpx;
+			panY += dpy;
+			targetPanX = panX;
+			targetPanY = panY;
+			panXV = 0;
+			panYV = 0;
 			lastMx = mx;
 			lastMy = my;
 			opts.callbacks?.onHoverDoc?.(null, 0, 0);
@@ -320,9 +345,10 @@ export function mountConstellation(
 	};
 
 	const onDblClick = () => {
-		zoom = 1;
-		panX = 0;
-		panY = 0;
+		targetZoom = 1;
+		targetPanX = 0;
+		targetPanY = 0;
+		pinnedDocId = null;
 	};
 
 	const onMouseLeave = () => {
@@ -347,7 +373,14 @@ export function mountConstellation(
 		if (stopped) return;
 		if (!reduced) raf = requestAnimationFrame(draw);
 
+		const dt = Math.max(0.001, Math.min(0.033, (now - lastFrame) / 1000));
+		lastFrame = now;
 		const t = now / 1000;
+		const since = Math.max(0, (now - t0) / 1000);
+		[zoom, zoomV] = springStep(zoom, zoomV, targetZoom, dt, 72);
+		[panX, panXV] = springStep(panX, panXV, targetPanX, dt, 72);
+		[panY, panYV] = springStep(panY, panYV, targetPanY, dt, 72);
+
 		const dpr = Math.min(window.devicePixelRatio || 1, 2);
 		const rect = canvas.getBoundingClientRect();
 		const W = rect.width || (isMini ? 236 : 1200);
@@ -368,22 +401,28 @@ export function mountConstellation(
 			ctx.fill();
 		}
 
-		// 自动缩放使整个向心力导向图饱满居中
-		const pad = isMini ? 16 : 92;
-		curScale = Math.min((W - pad * 2) / spanX, (H - pad * 2) / spanY);
+		// 自动缩放使整个向心力导向图饱满居中，并避开顶部筛选栏与底部 Dock
+		const padTop = isMini ? 16 : 86;
+		const padBottom = isMini ? 16 : 124;
+		const padX = isMini ? 16 : 72;
+		curScale = Math.min((W - padX * 2) / spanX, (H - padTop - padBottom) / spanY);
 		const S = curScale * zoom;
 		const ox = W / 2 + panX;
-		const oy = H / 2 + panY + (isMini ? 0 : 16);
+		const oy = padTop + (H - padTop - padBottom) / 2 + panY;
 
-		const focusId = hoverDocId || opts.activeDocId || null;
+		const focusId = hoverDocId || pinnedDocId || opts.activeDocId || null;
 		const focusSet = focusId ? neighborsOf(focusId) : null;
 
-		const screenPos: Record<string, { x: number; y: number; doc: GraphNode }> = {};
+		const screenPos: Record<string, { x: number; y: number; doc: GraphNode; prog: number }> = {};
 		nodes.forEach((doc, idx) => {
 			const p = pos[doc.id] || { x: 0, y: 0 };
+			// 开场由内向外弹性蔓延
+			const distNorm = Math.hypot(p.x, p.y) / maxDist;
+			const rawP = reduced || isMini ? 1 : Math.max(0, Math.min(1, (since - distNorm * 0.45) / 0.85));
+			const ease = 1 - Math.pow(1 - rawP, 3);
 			const swayX = reduced || isMini || draggingDocId === doc.id ? 0 : Math.sin(t * 0.6 + idx * 1.1) * 1.8;
 			const swayY = reduced || isMini || draggingDocId === doc.id ? 0 : Math.cos(t * 0.5 + idx * 1.3) * 1.6;
-			screenPos[doc.id] = { x: ox + p.x * S + swayX, y: oy + p.y * S + swayY, doc };
+			screenPos[doc.id] = { x: ox + p.x * S * ease + swayX, y: oy + p.y * S * ease + swayY, doc, prog: rawP };
 		});
 
 		// 1. 柔和曲线星云边界（自动贴合向心聚拢后的领域簇）
@@ -434,15 +473,19 @@ export function mountConstellation(
 			ctx.quadraticCurveTo(mx, my, B.x, B.y);
 			ctx.stroke();
 
-			if (!reduced && isHot) {
-				const u = (t * 0.42 + e.weight * 0.19) % 1;
-				const mu = 1 - u;
-				const px = mu * mu * A.x + 2 * mu * u * mx + u * u * B.x;
-				const py = mu * mu * A.y + 2 * mu * u * my + u * u * B.y;
-				ctx.fillStyle = '#f2d9a2';
-				ctx.beginPath();
-				ctx.arc(px, py, isMini ? 1.5 : 2.6, 0, Math.PI * 2);
-				ctx.fill();
+			if (!reduced && (isHot || (!isMini && !focusId && e.reason === 'topic' && since > 0.9))) {
+				const lanes = isHot ? [0, 1] : [0];
+				for (const lane of lanes) {
+					let u = (t * (isHot ? 0.42 : 0.2) + e.weight * 0.19 + lane * 0.5) % 1;
+					if (lane === 1) u = 1 - u;
+					const mu = 1 - u;
+					const px = mu * mu * A.x + 2 * mu * u * mx + u * u * B.x;
+					const py = mu * mu * A.y + 2 * mu * u * my + u * u * B.y;
+					ctx.fillStyle = lane === 1 ? 'rgba(240, 166, 184, 0.85)' : isHot ? '#f2d9a2' : 'rgba(230, 201, 142, 0.55)';
+					ctx.beginPath();
+					ctx.arc(px, py, isMini ? 1.5 : isHot ? 2.6 : 1.7, 0, Math.PI * 2);
+					ctx.fill();
+				}
 			}
 		}
 
@@ -514,6 +557,28 @@ export function mountConstellation(
 		},
 		setFilter: (modId: string | null) => {
 			filterModId = modId;
+			pinnedDocId = null;
+			if (!modId) {
+				targetZoom = 1;
+				targetPanX = 0;
+				targetPanY = 0;
+				return;
+			}
+			const list = nodesByMod[modId] || [];
+			if (list.length) {
+				const avgX = list.reduce((s, d) => s + (pos[d.id]?.x ?? 0), 0) / list.length;
+				const avgY = list.reduce((s, d) => s + (pos[d.id]?.y ?? 0), 0) / list.length;
+				targetZoom = 1.32;
+				targetPanX = -avgX * curScale * targetZoom;
+				targetPanY = -avgY * curScale * targetZoom;
+			}
+		},
+		focusDoc: (docId: string | null) => {
+			pinnedDocId = docId;
+			if (!docId || !pos[docId]) return;
+			targetZoom = 1.45;
+			targetPanX = -pos[docId].x * curScale * targetZoom;
+			targetPanY = -pos[docId].y * curScale * targetZoom;
 		},
 		setFreshness: (enabled: boolean) => {
 			freshnessMode = enabled;
