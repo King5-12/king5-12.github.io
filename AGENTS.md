@@ -15,12 +15,14 @@
 - `src/content/docs/comparisons/`：横向对比与选型报告
 - `src/content/docs/prompts/`：Prompt 提示词库
 
-每篇 Markdown 文档顶部**必须**包含 Starlight frontmatter：
+每篇 Markdown 文档顶部**必须**包含 Starlight frontmatter（含 `tags` 与 `date`，供星图分类、悬停预览与近期高亮使用）：
 
 ```markdown
 ---
 title: "报告标题"
 description: "一句话核心结论或适用场景"
+tags: ["主领域标签", "细分标签"]
+date: "YYYY-MM-DD"
 ---
 ```
 
@@ -32,6 +34,7 @@ description: "一句话核心结论或适用场景"
 - 报告按「定位与价值 → 功能与边界 → 架构与实现 → 选型与落地」四层结构组织；顶部优先给出 2～3 行核心结论，方便移动端快速阅读。
 - 记录研究时的仓库 commit / 版本与研究日期；区分官方声明、源码核对、实际验证与分析推断。
 - 关键能力回到直接实现及其调用路径核对，不仅凭 README 下结论。
+- 遵循“以用定存、渐进式总结”原则：同一领域积累 3～5 篇单点研究后，主动提示用户沉淀横向对比报告并更新总览页的领域核心结论（完整维护方法论见 `src/content/docs/research/personal-knowledge-base-methodology.md`）。
 
 ## 发布与 Git 约定
 
