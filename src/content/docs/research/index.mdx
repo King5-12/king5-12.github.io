@@ -1,6 +1,6 @@
 ---
 title: "开源研究总览与领域核心结论"
-description: "按领域标签浏览全部 27 篇开源项目研究报告，并汇总六大方向的一句话核心规律。"
+description: "按领域标签浏览全部 32 篇开源项目研究报告，并汇总六大方向的一句话核心规律。"
 sidebar:
   label: "总览与标签筛选"
   order: 0
@@ -14,8 +14,8 @@ import ResearchIndex from '../../../components/ResearchIndex.astro';
 2. **多 Agent 编排与工作台（Orca、Vibex、LobeHub、Multica、Paperclip、Agent Autoloop、pstack）**：多 Agent 协作要跑稳，必须把**协作账本（排队、去重、审批）与本地执行隔离（worktree / 独立进程 / 单权威锁）拆开**，且“问完就下班、答完再续接”的异步唤醒比干等更省钱也更可靠。
 3. **UI 与可视化动效（Neural Creator Dashboard、Anatomy）**：AI 时代做出惊艳前端体验的捷径，不是堆重型框架或让模型裸写坐标，而是**确定性图形工具包 + 轻量物理/混合渲染（视频/Canvas/SVG/WebGL）+ 自动几何/视觉门禁**。
 4. **自我改进与 RSI（RRSI、STOP、RSI 综述）**：当前工程上真正有效的“自我改进”改的是**外围 Harness（提示词、工具、路由）而不是模型权重**，且必须配合改动限幅、防考题泄漏和留出集验收，才能留下可迁移的收益。
-5. **多模态与文档解析（MinerU、LocateAnything）**：复杂文档和 GUI 定位正从“纯文本硬提取 / 逐 token 慢吐坐标”转向**版面感知结构化还原与几何并行解码**，落地时要按场景分级选档，避免盲目全量上重模型。
-6. **工程工具与数据基础（Alembic、Minitab、RDF/OWL/SHACL、Rea、CL4R1T4S）**：凡是能用**显式契约、版本依赖图、确定性静态分析与硬校验**解决的问题，都应该固化成确定性工具交给程序，把模糊理解和推理留给模型与人。
+5. **多模态与文档解析（MinerU、LocateAnything、YOLO26）**：复杂文档解析、GUI 定位与实时目标检测正从“纯文本硬提取 / 重后处理管线”转向**版面感知结构化还原、原生免 NMS 端到端感知与按场景分级选档**，把模型定位为高速感知层，规则与状态机交给确定性代码。
+6. **工程工具与数据基础（Alembic、Minitab、RDF/OWL/SHACL、Rea、CL4R1T4S、SAG2/SAG-Wiki）**：凡是能用**显式契约、版本依赖图、确定性静态分析、倒排索引与硬校验**解决的问题，都应该固化成确定性工具交给程序，把模糊理解和上下文证据推理留给模型与人。
 
 ---
 
