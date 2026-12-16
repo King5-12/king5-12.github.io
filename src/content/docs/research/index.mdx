@@ -1,6 +1,6 @@
 ---
 title: "开源研究总览与领域核心结论"
-description: "按领域标签浏览全部 32 篇开源项目研究报告，并汇总六大方向的一句话核心规律。"
+description: "按领域标签浏览全部 33 篇开源项目研究报告，并汇总六大方向的一句话核心规律。"
 sidebar:
   label: "总览与标签筛选"
   order: 0
@@ -10,7 +10,7 @@ import ResearchIndex from '../../../components/ResearchIndex.astro';
 
 ## 六大领域核心结论
 
-1. **Agent 运行时（Codex、Pi、Exo、imh-kernel、nanobot、Deep Agents、Raven）**：真正决定生产可用性的不是“模型循环调工具”，而是**执行准入（权限/沙箱）、状态落盘与断点恢复、以及把宿主事实和聊天历史分开管理的上下文分层**。
+1. **Agent 运行时（Codex、Pi、Exo、imh-kernel、nanobot、Deep Agents、Raven、Freefall）**：真正决定生产可用性的不是“模型循环调工具”，而是**执行准入（权限/沙箱/急刹）、状态落盘与断点恢复、快慢决策分层、以及把宿主事实和聊天历史分开管理的上下文边界**。
 2. **多 Agent 编排与工作台（Orca、Vibex、LobeHub、Multica、Paperclip、Agent Autoloop、pstack）**：多 Agent 协作要跑稳，必须把**协作账本（排队、去重、审批）与本地执行隔离（worktree / 独立进程 / 单权威锁）拆开**，且“问完就下班、答完再续接”的异步唤醒比干等更省钱也更可靠。
 3. **UI 与可视化动效（Neural Creator Dashboard、Anatomy）**：AI 时代做出惊艳前端体验的捷径，不是堆重型框架或让模型裸写坐标，而是**确定性图形工具包 + 轻量物理/混合渲染（视频/Canvas/SVG/WebGL）+ 自动几何/视觉门禁**。
 4. **自我改进与 RSI（RRSI、STOP、RSI 综述）**：当前工程上真正有效的“自我改进”改的是**外围 Harness（提示词、工具、路由）而不是模型权重**，且必须配合改动限幅、防考题泄漏和留出集验收，才能留下可迁移的收益。
